@@ -19,6 +19,7 @@
 
 #define TEST_TASK_PRIORITY				( tskIDLE_PRIORITY + 2UL )
 #define BLINK_TASK_PRIORITY				( tskIDLE_PRIORITY + 1UL )
+#define CYW43_ENABLE_BLUETOOTH 1
 
 int btstack_main(int argc, const char * argv[]);
 static btstack_packet_callback_registration_t hci_event_callback_registration;
@@ -36,7 +37,7 @@ static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packe
             break;
         case BTSTACK_EVENT_NR_CONNECTIONS_CHANGED: // This is how BlueKitchen logs connections
             printf("Current connections: %d\n", 
-                btstack_event_nr_connections_changed_get_connection_count(packet));
+                btstack_event_nr_connections_changed_get_number_connections(packet));
            break;
         default:
             break;
