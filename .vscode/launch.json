@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Pico W - OpenOCD Debug Probe",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/server/lab11_server.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/rp2040.cfg"
+            ],
+            "openOCDLaunchCommands": [
+                "adapter speed 5000",
+                "tcl_port disabled"
+            ],
+            "gdbPath": "gdb-multiarch",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none"
+        }
+    ]
+}
