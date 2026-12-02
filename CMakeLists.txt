@@ -22,6 +22,11 @@ else()
 endif()
 message("FreeRTOS path: ${FREERTOS_KERNEL_PATH}")
 
+find_program(OPENOCD openocd)
+if(DEFINED ENV{OPENOCD_PATH})
+    set(OPENOCD_PATH $ENV{OPENOCD_PATH})
+endif()
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # ====================================================================================
 cmake_minimum_required(VERSION 3.13)
