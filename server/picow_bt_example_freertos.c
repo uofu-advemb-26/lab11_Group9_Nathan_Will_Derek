@@ -29,7 +29,13 @@ static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packe
     UNUSED(channel);
     bd_addr_t local_addr;
     if (packet_type != HCI_EVENT_PACKET) return;
+    printf("Number of connected devices: %d\n",
+        btstack_event_nr_connections_changed_get_number_connections(packet));
     switch(hci_event_packet_get_type(packet)){
+        case BTSTACK_EVENT_NR_CONNECTIONS_CHANGED:
+            printf("Number of connected devices: %d\n",
+                   btstack_event_nr_connections_changed_get_number_connections(packet));
+            break;
         case BTSTACK_EVENT_STATE:
             if (btstack_event_state_get_state(packet) != HCI_STATE_WORKING) return;
             gap_local_bd_addr(local_addr);
