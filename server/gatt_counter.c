@@ -55,6 +55,7 @@
 #include "gatt_counter.h"
 #include "btstack.h"
 #include "ble/gatt-service/battery_service_server.h"
+#include "temp_sense.h"
 
 #define HEARTBEAT_PERIOD_MS 1000
 
@@ -215,15 +216,62 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
 // - if buffer == NULL, don't copy data, just return size of value
 // - if buffer != NULL, copy data and return number bytes copied
 // @param offset defines start of attribute value
-static uint16_t att_read_callback(hci_con_handle_t connection_handle, uint16_t att_handle, uint16_t offset, uint8_t * buffer, uint16_t buffer_size){
+static uint16_t att_read_callback(
+    hci_con_handle_t connection_handle,
+    uint16_t att_handle,
+    uint16_t offset,
+    uint8_t *buffer,
+    uint16_t buffer_size
+) {
     UNUSED(connection_handle);
 
-    if (att_handle == ATT_CHARACTERISTIC_0000FF11_0000_1000_8000_00805F9B34FB_01_VALUE_HANDLE){
-        return att_read_callback_handle_blob((const uint8_t *)counter_string, counter_string_len, offset, buffer, buffer_size);
+    // Existing counter characteristic
+    if (att_handle ==
+        ATT_CHARACTERISTIC_0000FF11_0000_1000_8000_00805F9B34FB_01_VALUE_HANDLE) {
+
+        return att_read_callback_handle_blob(
+            (const uint8_t *)counter_string,
+            counter_string_len,
+            offset,
+            buffer,
+            buffer_size
+        );
     }
-    if (att_handle == ATT_CHARACTERISTIC_ORG_BLUETOOTH_CHARACTERISTIC_TEMPERATURE_01_VALUE_HANDLE){ // Device Info Service Manufacturer Name String
-        return att_read_callback_handle_blob((uint16_t)(temperature_poll()*100), counter_string_len, offset, buffer, buffer_size);
+
+    // These nexxt two if statements were generated with some help from ChatGPT
+    // Temperature value: signed 16-bit, in 0.01 °C units
+    if (att_handle == ATT_CHARACTERISTIC_ORG_BLUETOOTH_CHARACTERISTIC_TEMPERATURE_01_VALUE_HANDLE) {
+
+        int16_t temp_centi_c = (int16_t)(temperature_poll() * 100.0f);
+        uint16_t raw = (uint16_t)temp_centi_c;
+
+        uint8_t temp_bytes[2] = {
+            (uint8_t)(raw & 0xff),
+            (uint8_t)(raw >> 8)
+        }; // blobifier
+
+        return att_read_callback_handle_blob(
+            temp_bytes,
+            sizeof(temp_bytes),
+            offset,
+            buffer,
+            buffer_size
+        );
     }
+    // Service description for the temperature characteristic
+    if (att_handle == ATT_CHARACTERISTIC_ORG_BLUETOOTH_CHARACTERISTIC_TEMPERATURE_01_USER_DESCRIPTION_HANDLE) {
+
+        static const char description[] = "Pico chip temperature";
+
+        return att_read_callback_handle_blob(
+            (const uint8_t *)description,
+            sizeof(description) - 1,
+            offset,
+            buffer,
+            buffer_size
+        );
+    }
+
     return 0;
 }
 /* LISTING_END */
