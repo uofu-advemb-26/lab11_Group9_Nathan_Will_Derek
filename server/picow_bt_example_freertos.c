@@ -12,6 +12,7 @@
 #include "btstack_event.h"
 #include "pico/cyw43_arch.h"
 #include "picow_bt_example_common.h"
+#include "temp_sense.h"
 
 #ifndef RUN_FREERTOS_ON_CORE
 #define RUN_FREERTOS_ON_CORE 0
@@ -19,6 +20,7 @@
 
 #define TEST_TASK_PRIORITY				( tskIDLE_PRIORITY + 2UL )
 #define BLINK_TASK_PRIORITY				( tskIDLE_PRIORITY + 1UL )
+#define CYW43_ENABLE_BLUETOOTH 1
 
 int btstack_main(int argc, const char * argv[]);
 static btstack_packet_callback_registration_t hci_event_callback_registration;
@@ -27,9 +29,8 @@ static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packe
     UNUSED(size);
     UNUSED(channel);
     bd_addr_t local_addr;
+
     if (packet_type != HCI_EVENT_PACKET) return;
-    printf("Number of connected devices: %d\n",
-        btstack_event_nr_connections_changed_get_number_connections(packet));
     switch(hci_event_packet_get_type(packet)){
         case BTSTACK_EVENT_NR_CONNECTIONS_CHANGED:
             printf("Number of connected devices: %d\n",
@@ -67,6 +68,7 @@ int main()
 {
     stdio_init_all();
     TaskHandle_t task;
+    temperature_setup();
     xTaskCreate(main_task, "TestMainThread", 1024, NULL, TEST_TASK_PRIORITY, &task);
     vTaskStartScheduler();
     return 0;
